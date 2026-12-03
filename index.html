@@ -17,8 +17,7 @@
       padding: 25px 15px;
       font-family: Arial, sans-serif;
       color: #fff;
-      background:
-        radial-gradient(circle at top, #286344, #103d2b 65%, #09291e);
+      background: radial-gradient(circle at top, #286344, #103d2b 65%, #09291e);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -26,7 +25,7 @@
 
     .container {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       padding: 30px 22px;
       text-align: center;
       background: #fffdf5;
@@ -58,6 +57,7 @@
 
     h2 {
       font-size: 21px;
+      line-height: 1.4;
       margin-bottom: 18px;
     }
 
@@ -129,11 +129,53 @@
       cursor: pointer;
     }
 
+    .final {
+      display: none;
+      margin-top: 25px;
+      padding: 25px 15px;
+      background: linear-gradient(135deg, #fff1c9, #fce2e5, #e1f3e5);
+      border: 3px solid #d5ad50;
+      border-radius: 18px;
+      color: #a3212d;
+      font-size: 20px;
+      line-height: 1.5;
+      animation: appear 1s ease;
+    }
+
+    .balloons {
+      font-size: 38px;
+      letter-spacing: 5px;
+      margin: 12px 0;
+      animation: float 2s ease-in-out infinite alternate;
+    }
+
+    .coordinates {
+      display: block;
+      margin-top: 20px;
+      padding: 15px 8px;
+      background: #fffdf5;
+      border: 2px dashed #a3212d;
+      border-radius: 12px;
+      font-size: 23px;
+      font-weight: 900;
+      color: #a3212d;
+    }
+
     .footer {
       margin-top: 25px;
       color: #a3212d;
       font-family: Georgia, serif;
       font-size: 15px;
+    }
+
+    @keyframes float {
+      from { transform: translateY(0); }
+      to { transform: translateY(-10px); }
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
     }
   </style>
 </head>
@@ -146,22 +188,38 @@
     <h1>Argali 26</h1>
     <div class="subtitle">🎄 Weihnachtsgewinnspiel 🎄</div>
 
-    <h2>Wer ist auf diesem Bild zu sehen?</h2>
+    <h2 id="question"></h2>
 
-    <img
-      src="IMG_1943.PNG"
-      alt="Person mit goldener Krone"
-      class="quiz-image"
-    >
+    <img id="quizImage" class="quiz-image"
+         alt="Quizbild" style="display:none;">
 
-    <div id="answers">
-      <button class="answer" onclick="checkAnswer(1)">A1: Wammerl</button>
-      <button class="answer" onclick="checkAnswer(2)">A2: Inka Bause</button>
-      <button class="answer" onclick="checkAnswer(3)">A3: Königin Mausula</button>
-      <button class="answer" onclick="checkAnswer(4)">A4: Binkl</button>
-    </div>
+    <div id="answers"></div>
 
     <div id="feedback"></div>
+
+    <div class="final" id="final">
+      <div class="balloons">🎈🎉🎈🎊🎈</div>
+
+      <strong>
+        Glückwunsch! Sie haben alle Fragen des Adventsgewinnspiels richtig beantwortet!
+      </strong>
+
+      <br><br>
+
+      Ein besonderer Preis wartet auf Sie.
+
+      <br><br>
+
+      Zeigen Sie diesen Screenshot an folgendem Ort vor:
+
+      <div class="coordinates">
+        25.05823, -77.34306
+      </div>
+
+      <div class="balloons">🎊🎈🥂🎈🎉</div>
+
+      <strong>Frohe Weihnachten von Argali 26!</strong>
+    </div>
 
     <div class="footer">
       ✨ Frohe Weihnachten und viel Glück! ✨
@@ -170,15 +228,100 @@
   </main>
 
   <script>
-    function checkAnswer(answer) {
-      const feedback = document.getElementById("feedback");
+    const questions = {
+      1: {
+        question: "Wer ist auf diesem Bild zu sehen?",
+        image: "IMG_1943.PNG",
+        answers: [
+          "A1: Wammerl",
+          "A2: Inka Bause",
+          "A3: Königin Mausula",
+          "A4: Binkl"
+        ],
+        correct: 3,
+        prize: "Ein Drei-Gänge-Menü von Argali gekocht."
+      },
 
-      if (answer === 3) {
-        feedback.className = "correct";
-        feedback.innerHTML = `
+      2: {
+        question: 'Wer ist Autor des weltweiten Bestseller-Hits "Ja as Ratzl hab ich gern"?',
+        image: null,
+        answers: [
+          "A1: Justin Bieber",
+          "A2: Argalus Maximus",
+          "A3: Felchen",
+          "A4: Heino"
+        ],
+        correct: 2,
+        prize: "Eine 60-Minuten-Massage mit Öl."
+      },
+
+      3: {
+        question: "Wie lautet Argalis All-Time-Favorite-Bauer-sucht-Frau-Kandidat?",
+        image: null,
+        answers: [
+          "A1: Berthold",
+          "A2: Bernd Udo",
+          "A3: Gerhard",
+          "A4: Schäfer Heinrich"
+        ],
+        correct: 1,
+        prize: "Ein Sushiessen."
+      },
+
+      4: {
+        question: 'In welchem Urlaub entstand der Hit "Flederratz"?',
+        image: null,
+        answers: [
+          "A1: Griechi 1",
+          "A2: Griechi2",
+          "A3: Lake Comolus",
+          "A4: Mallorca"
+        ],
+        correct: 4,
+        prize: "Eine 30-Minuten-Fußmassage vom guten Masseur."
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const questionNumber = params.get("frage") || "1";
+    const currentQuestion = questions[questionNumber];
+
+    const questionElement = document.getElementById("question");
+    const imageElement = document.getElementById("quizImage");
+    const answersElement = document.getElementById("answers");
+    const feedbackElement = document.getElementById("feedback");
+    const finalElement = document.getElementById("final");
+
+    if (currentQuestion) {
+      questionElement.textContent = currentQuestion.question;
+
+      if (currentQuestion.image) {
+        imageElement.src = currentQuestion.image;
+        imageElement.style.display = "block";
+      }
+
+      currentQuestion.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.textContent = answer;
+        button.onclick = () => checkAnswer(index + 1);
+        answersElement.appendChild(button);
+      });
+
+    } else {
+      questionElement.textContent =
+        "Diese Gewinnspielfrage gibt es leider nicht.";
+      answersElement.style.display = "none";
+    }
+
+    function checkAnswer(answer) {
+      if (answer === currentQuestion.correct) {
+
+        feedbackElement.className = "correct";
+        feedbackElement.innerHTML = `
           🎉 Herzlichen Glückwunsch, Sie haben gewonnen! 🎉
           <br><br>
-          🎁 Ein Drei-Gänge-Menü von Argali gekocht!
+          🎁 ${currentQuestion.prize}
           <br><br>
           <strong>Bitte Screenshot aufheben!</strong>
         `;
@@ -187,9 +330,20 @@
           button.disabled = true;
         });
 
+        if (Number(questionNumber) === 4) {
+          finalElement.style.display = "block";
+
+          setTimeout(() => {
+            finalElement.scrollIntoView({
+              behavior: "smooth",
+              block: "center"
+            });
+          }, 200);
+        }
+
       } else {
-        feedback.className = "wrong";
-        feedback.innerHTML = `
+        feedbackElement.className = "wrong";
+        feedbackElement.innerHTML = `
           ❄ Das war falsch, probiere es nochmal! ❄
           <br>
           <button class="retry" onclick="tryAgain()">
@@ -200,11 +354,11 @@
     }
 
     function tryAgain() {
-      const feedback = document.getElementById("feedback");
-      feedback.style.display = "none";
-      feedback.className = "";
-      feedback.innerHTML = "";
+      feedbackElement.style.display = "none";
+      feedbackElement.className = "";
+      feedbackElement.innerHTML = "";
     }
   </script>
 </body>
 </html>
+
